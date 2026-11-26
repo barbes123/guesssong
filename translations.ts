@@ -35,7 +35,7 @@ export const translations = {
     round5Progress: "ROUND 5 PROGRESS",
     sessionPoints: "Session Points",
     tenPerCorrect: "+10 per correct song",
-   // correctSongs: "Correct Songs",
+    // correctSongs: "Correct Songs",
     perfectRoundBonus: "Perfect Round Bonus",
     perfectRound: "Perfect Round",
     allTenCorrect: "All 10 songs correct",
@@ -117,6 +117,7 @@ export const translations = {
     finishRound: "Finish Round",
     waitingForAnswer: "Waiting for answer...",
     confirmFinish: "Are you sure you want to finish this round and show the scoreboard?",
+    autoPlayFullSongs: "Auto Play",
     categories: {
       pop: "Pop Hits",
       rock: "Rock Classics",
@@ -190,7 +191,7 @@ export const translations = {
     timeLeft: "Осталось времени",
     resetTimer: "Сбросить таймер",
     selectRow: "Выберите ряд",
-  //  correctSongs: "песен угадано",
+    //  correctSongs: "песен угадано",
     nextPlayer: "Следующий игрок",
     endRound: "Завершить раунд",
     settings: "Настройки",
@@ -242,6 +243,7 @@ export const translations = {
     finishRound: "Завершить раунд",
     waitingForAnswer: "Ожидание ответа...",
     confirmFinish: "Вы уверены, что хотите завершить раунд и показать таблицу счётов?",
+    autoPlayFullSongs: "Авто",
     categories: {
       pop: "Поп-хиты",
       rock: "Рок-классика",

@@ -25,6 +25,10 @@ interface RoundStandardProps {
   players: any[];
   inputMode: InputMode;
   isAIModuleOpen: boolean;
+  hasPendingReveal: boolean;
+  autoPlayFullSongs: boolean;
+  onAutoPlayFullSongsChange: (enabled: boolean) => void;
+  onPlayPendingReveal: () => void;
   currentSong: AiSong | null;
   currentCategory: AiCategory | null;
   songContextKey: string;
@@ -47,6 +51,10 @@ interface RoundStandardProps {
 const RoundStandard: React.FC<RoundStandardProps> = ({
   inputMode,
   isAIModuleOpen,
+  hasPendingReveal,
+  autoPlayFullSongs,
+  onAutoPlayFullSongsChange,
+  onPlayPendingReveal,
   currentSong,
   currentCategory,
   songContextKey,
@@ -420,7 +428,7 @@ const RoundStandard: React.FC<RoundStandardProps> = ({
           <ControlPanel
             gameState={gameState}
             isPlaying={isPlaying}
-            onStart={() => onAudioControl('start')}
+            onStart={() => hasPendingReveal ? onPlayPendingReveal() : onAudioControl('start')}
             onStop={() => onAudioControl('stop')}
             onCorrect={() => onFinalizeTurn('correct')}
             onWrong={() => onFinalizeTurn('wrong')}
@@ -429,7 +437,10 @@ const RoundStandard: React.FC<RoundStandardProps> = ({
             onFinishRound={onFinishRound}
             t={t}
             disabledActions={isAIModuleOpen || !activeNote || activeNote.isReveal || progress.usedNotes.has(`${activeNote.categoryId}-${activeNote.noteIndex}`)}
-            isStartDisabled={!activeNote}
+            isStartDisabled={!activeNote && !hasPendingReveal}
+            hasPendingReveal={hasPendingReveal}
+            autoPlayFullSongs={autoPlayFullSongs}
+            onAutoPlayFullSongsChange={onAutoPlayFullSongsChange}
           />
 
           {/* Use the new MusicTimeline component */}
@@ -458,7 +469,7 @@ const RoundStandard: React.FC<RoundStandardProps> = ({
                   {modal.confirmLabel}
                 </button>
                 <button
-                  onClick={() => onSetModal(null)}
+                  onClick={() => { modal.onCancel?.(); onSetModal(null); }}
                   className="w-full py-2 rounded-lg bg-slate-700 text-slate-300 font-bold hover:bg-slate-600 transition-colors uppercase tracking-widest text-xs"
                 >
                   {modal.cancelLabel}

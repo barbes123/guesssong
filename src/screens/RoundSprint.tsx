@@ -26,6 +26,10 @@ interface RoundSprintProps {
   timerDuration: number;
   activeNote: { categoryId: string; noteIndex: number; isReveal?: boolean } | null;
   isAIModuleOpen: boolean;
+  hasPendingReveal: boolean;
+  autoPlayFullSongs: boolean;
+  onAutoPlayFullSongsChange: (enabled: boolean) => void;
+  onPlayPendingReveal: () => void;
   currentSong: AiSong | null;
   currentCategory: AiCategory | null;
   songContextKey: string;
@@ -70,6 +74,10 @@ const RoundSprint: React.FC<RoundSprintProps> = ({
   timerDuration,
   activeNote,
   isAIModuleOpen,
+  hasPendingReveal,
+  autoPlayFullSongs,
+  onAutoPlayFullSongsChange,
+  onPlayPendingReveal,
   currentSong,
   currentCategory,
   songContextKey,
@@ -323,6 +331,10 @@ const RoundSprint: React.FC<RoundSprintProps> = ({
             gameState={gameState}
             isPlaying={isPlaying}
             onStart={() => {
+              if (hasPendingReveal) {
+                onPlayPendingReveal();
+                return;
+              }
               // Only arm the specific player if this song is NOT already correct
               if (!isCurrentSongCorrect) {
                 onArmSprintPlayer();
@@ -336,7 +348,10 @@ const RoundSprint: React.FC<RoundSprintProps> = ({
             onFinishRound={onFinishRound}
             t={t}
             disabledActions={isAIModuleOpen || shouldDisableActions}
-            isStartDisabled={!activeNote}
+            isStartDisabled={!activeNote && !hasPendingReveal}
+            hasPendingReveal={hasPendingReveal}
+            autoPlayFullSongs={autoPlayFullSongs}
+            onAutoPlayFullSongsChange={onAutoPlayFullSongsChange}
           />
           <MusicTimeline
             isPlaying={isPlaying}
@@ -363,7 +378,7 @@ const RoundSprint: React.FC<RoundSprintProps> = ({
                   {modal.confirmLabel}
                 </button>
                 <button
-                  onClick={() => onSetModal(null)}
+                  onClick={() => { modal.onCancel?.(); onSetModal(null); }}
                   className="w-full py-2 rounded-lg bg-slate-700 text-slate-300 font-bold hover:bg-slate-600 transition-colors uppercase tracking-widest text-xs"
                 >
                   {modal.cancelLabel}

@@ -16,6 +16,9 @@ interface ControlPanelProps {
   t: any;
   disabledActions?: boolean;
   isStartDisabled?: boolean;
+  hasPendingReveal?: boolean;
+  autoPlayFullSongs: boolean;
+  onAutoPlayFullSongsChange: (enabled: boolean) => void;
   showTimer?: boolean; // Add this prop
 }
 
@@ -32,6 +35,9 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
   t,
   disabledActions = false,
   isStartDisabled = false,
+  hasPendingReveal = false,
+  autoPlayFullSongs,
+  onAutoPlayFullSongsChange,
   showTimer = true, // Default to true
 }) => {
   const roundId = gameState.activeRoundId;
@@ -98,6 +104,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
 
       <div className="grid grid-cols-2 gap-2">
         <button
+          data-control-play-button
           onClick={onStart}
           disabled={startButtonDisabled}
           className={`flex flex-col items-center justify-center gap-0.5 py-2 rounded-lg font-black transition-all ${startButtonDisabled
@@ -158,6 +165,8 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             type="checkbox"
             role="switch"
             aria-label={t.autoPlayFullSongs}
+            checked={autoPlayFullSongs}
+            onChange={(event) => onAutoPlayFullSongsChange(event.target.checked)}
             className="peer sr-only"
           />
           <label

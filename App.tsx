@@ -31,6 +31,12 @@ import PasswordGuard from './components/PasswordGuard';
 import './index.css'
 
 type ActiveNote = { categoryId: string; noteIndex: number; isReveal?: boolean } | null;
+type PendingSongReveal = {
+  roundId: number;
+  categoryId: string;
+  noteIndex: number;
+  audioUrl: string;
+};
 
 const resolveAiContext = (gameState: GameState, activeNote: ActiveNote) => {
   const activeRoundId = gameState.activeRoundId;
@@ -154,6 +160,7 @@ const App: React.FC = () => {
     confirmLabel?: string;
     cancelLabel?: string;
     position?: 'center' | 'inline';
+    onCancel?: () => void;
   } | null>(null);
   const [showScoreboard, setShowScoreboard] = useState(false);
   const [isScoreboardDisplayActive, setIsScoreboardDisplayActive] = useState(false);
@@ -190,6 +197,9 @@ const App: React.FC = () => {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeNote, setActiveNote] = useState<{ categoryId: string; noteIndex: number; isReveal?: boolean } | null>(null);
+  const [pendingSongReveal, setPendingSongReveal] = useState<PendingSongReveal | null>(null);
+  const [autoPlayFullSongs, setAutoPlayFullSongs] = useState(false);
+  const autoPlayFullSongsRef = useRef(false);
   const aiContext = resolveAiContext(gameState, activeNote);
   const [currentRoundPoints, setCurrentRoundPoints] = useState<number | undefined>(undefined);
   const [audioProgress, setAudioProgress] = useState({ current: 0, total: 0 });
@@ -212,6 +222,15 @@ const App: React.FC = () => {
   const roundPointsTimerRef = useRef<number | null>(null);
   const autoStopTimerRef = useRef<number | null>(null);
   const countdownIntervalRef = useRef<number | null>(null);
+  const pendingSongRevealTimerRef = useRef<number | null>(null);
+  const pendingSongRevealRef = useRef<PendingSongReveal | null>(null);
+  const pendingSongRevealAudioRef = useRef<HTMLAudioElement | null>(null);
+  const answerRevealCandidateRef = useRef<PendingSongReveal | null>(null);
+
+  const handleAutoPlayFullSongsChange = (enabled: boolean) => {
+    autoPlayFullSongsRef.current = enabled;
+    setAutoPlayFullSongs(enabled);
+  };
 
   //To show pop pup window  with player who pressed
   const [showBuzzerPopup, setShowBuzzerPopup] = useState(false);
@@ -288,6 +307,7 @@ const App: React.FC = () => {
       songRef.current.pause();
       if (fullyClear) {
         songRef.current = null;
+        pendingSongRevealAudioRef.current = null;
       }
     }
     setIsPlaying(false);
@@ -322,6 +342,48 @@ const App: React.FC = () => {
       }
     }
   }, [gameState.activeRoundId, r4IsActiveSession]);
+
+  const clearPendingSongReveal = () => {
+    if (pendingSongRevealTimerRef.current !== null) {
+      window.clearTimeout(pendingSongRevealTimerRef.current);
+      pendingSongRevealTimerRef.current = null;
+    }
+    pendingSongRevealRef.current = null;
+    pendingSongRevealAudioRef.current = null;
+    setPendingSongReveal(null);
+  };
+
+  const setPendingSongRevealTarget = (target: PendingSongReveal | null) => {
+    pendingSongRevealRef.current = target;
+    setPendingSongReveal(target);
+  };
+
+  const playAudioTrack = (audioUrl: string, onEnded: (() => void) | null) => {
+    stopBGM();
+    if (!songRef.current) {
+      songRef.current = new Audio(audioUrl);
+      songRef.current.volume = isMusicEnabledRef.current ? volumeRef.current : 0;
+    } else if (songRef.current.src !== audioUrl) {
+      songRef.current.pause();
+      songRef.current = new Audio(audioUrl);
+      songRef.current.volume = isMusicEnabledRef.current ? volumeRef.current : 0;
+    }
+
+    const audio = songRef.current!;
+    audio.onloadedmetadata = () => {
+      setAudioProgress({ current: 0, total: audio.duration || 0 });
+    };
+    audio.ontimeupdate = () => {
+      setAudioProgress({ current: audio.currentTime || 0, total: audio.duration || 0 });
+    };
+    audio.onended = onEnded;
+    setIsPlaying(true);
+    audio.play()
+      .catch(error => {
+        console.log('Audio playback failed', error);
+        setIsPlaying(false);
+      });
+  };
 
   const engine = useGameEngine(gameState, setGameState, stopSong);
 
@@ -853,7 +915,8 @@ const App: React.FC = () => {
     onConfirm: () => void,
     confirmLabel?: string,
     cancelLabel?: string,
-    position: 'center' | 'inline' = 'center'
+    position: 'center' | 'inline' = 'center',
+    onCancel?: () => void
   ) => {
     setModal({
       isOpen: true,
@@ -862,7 +925,8 @@ const App: React.FC = () => {
       onConfirm,
       confirmLabel: confirmLabel || t.yes,
       cancelLabel: cancelLabel || t.no,
-      position
+      position,
+      onCancel
     });
   };
 
@@ -938,6 +1002,8 @@ const App: React.FC = () => {
   };
 
   const navigateTo = (page: Page, roundId: number | null = null) => {
+    answerRevealCandidateRef.current = null;
+    clearPendingSongReveal();
 
     const leavingWarmup = gameState.activeRoundId === 0;
 
@@ -1193,7 +1259,11 @@ const App: React.FC = () => {
 
   // UPDATED handleNoteClick function
   const handleNoteClick = (categoryId: string, noteIndex: number) => {
-
+    const wasRevealPending = !!pendingSongRevealRef.current;
+    const revealAudioPlaying = !!songRef.current && !songRef.current.paused && !songRef.current.ended;
+    clearPendingSongReveal();
+    answerRevealCandidateRef.current = null;
+    if (wasRevealPending && revealAudioPlaying) stopSong(true);
 
     const roundId = gameState.activeRoundId!;
     const selectedSetId = gameState.roundSets[roundId] || 'default';
@@ -1361,6 +1431,18 @@ const App: React.FC = () => {
 
   // UPDATED handleAudioControl function
   const handleAudioControl = (action: 'start' | 'stop') => {
+    if (action === 'stop' && pendingSongRevealRef.current) {
+      if (!activeNote) {
+        if (pendingSongRevealTimerRef.current !== null) {
+          window.clearTimeout(pendingSongRevealTimerRef.current);
+          pendingSongRevealTimerRef.current = null;
+        }
+        stopSong(false);
+        playSFX(SFX.stop);
+        return;
+      }
+    }
+
     if (!activeNote) return;
 
     if (showBuzzerPopup) {
@@ -1451,32 +1533,16 @@ const App: React.FC = () => {
         else setTimeLeft(60);
       }
 
-      if (!songRef.current) {
-        songRef.current = new Audio(audioUrlToPlay);
-        songRef.current.volume = isMusicEnabledRef.current ? volumeRef.current : 0;
-      } else if (songRef.current.src !== audioUrlToPlay) {
-        songRef.current.pause();
-        songRef.current = new Audio(audioUrlToPlay);
-        songRef.current.volume = isMusicEnabledRef.current ? volumeRef.current : 0;
-      }
-
-      songRef.current.onloadedmetadata = () => {
-        setAudioProgress({ current: 0, total: songRef.current?.duration || 0 });
-      };
-      songRef.current.ontimeupdate = () => {
-        setAudioProgress({ current: songRef.current?.currentTime || 0, total: songRef.current?.duration || 0 });
-      };
-
+      let onEnded: (() => void) | null;
       if (isFinalRound && selectedDuration === null) {
-        songRef.current.onended = null;
+        onEnded = null;
       } else if (isSprintRound && r4IsActiveSession) {
-        songRef.current.onended = () => { setIsPlaying(false); };
+        onEnded = () => { setIsPlaying(false); };
       } else {
-        songRef.current.onended = () => { handleAudioControl('stop'); };
+        onEnded = () => { handleAudioControl('stop'); };
       }
 
-      songRef.current.play();
-      setIsPlaying(true);
+      playAudioTrack(audioUrlToPlay, onEnded);
 
       if (!isRevealMode && action === 'start') {
         if (countdownIntervalRef.current) window.clearInterval(countdownIntervalRef.current);
@@ -1677,6 +1743,104 @@ const App: React.FC = () => {
     }
   }; 
 
+  const capturePendingSongReveal = (): PendingSongReveal | null => {
+    if (!activeNote || activeNote.isReveal || gameState.activeRoundId === null) return null;
+
+    const roundId = gameState.activeRoundId;
+    const progress = gameState.roundProgress[roundId];
+    const selectedSetId = gameState.roundSets[roundId] || 'default';
+    const roundData = getRoundData(roundId, selectedSetId) || [];
+    let songIndex = activeNote.noteIndex;
+
+    if (roundId === 2) {
+      songIndex = progress?.activationCounts[activeNote.categoryId] || 0;
+    } else if (roundId === 3) {
+      songIndex = progress?.currentTurnIndex || 0;
+    } else if (roundId === 4) {
+      songIndex = r4CurrentSongIdx;
+    }
+
+    const song = roundData.find((category: any) => category.id === activeNote.categoryId)?.songs?.[songIndex];
+    if (!song) return null;
+
+    return {
+      roundId,
+      categoryId: activeNote.categoryId,
+      noteIndex: activeNote.noteIndex,
+      audioUrl: song.audioUrlFull || song.audioUrl,
+    };
+  };
+
+  const playPendingSongReveal = (checkPlayButton = true) => {
+    const pending = pendingSongRevealRef.current;
+    if (!pending) return;
+
+    const currentAudio = songRef.current;
+    if (currentAudio && !currentAudio.paused && !currentAudio.ended) {
+      clearPendingSongReveal();
+      return;
+    }
+
+    const playButton = document.querySelector<HTMLButtonElement>('[data-control-play-button]');
+    if (checkPlayButton && (!playButton || playButton.disabled)) {
+      clearPendingSongReveal();
+      return;
+    }
+
+    if (pendingSongRevealTimerRef.current !== null) {
+      window.clearTimeout(pendingSongRevealTimerRef.current);
+      pendingSongRevealTimerRef.current = null;
+    }
+
+    if (
+      currentAudio &&
+      currentAudio === pendingSongRevealAudioRef.current &&
+      currentAudio.paused &&
+      !currentAudio.ended
+    ) {
+      stopBGM();
+      setIsPlaying(true);
+      currentAudio.play().catch(error => {
+        console.log('Audio playback failed', error);
+        setIsPlaying(false);
+      });
+      return;
+    }
+
+    stopSong(true);
+    playAudioTrack(pending.audioUrl, () => {
+      setIsPlaying(false);
+      setAudioProgress({ current: 0, total: 0 });
+      clearPendingSongReveal();
+    });
+    pendingSongRevealAudioRef.current = songRef.current;
+  };
+
+  const startPendingSongRevealDelay = (target: PendingSongReveal | null) => {
+    if (!target) return;
+    clearPendingSongReveal();
+    setPendingSongRevealTarget(target);
+    pendingSongRevealTimerRef.current = window.setTimeout(() => {
+      pendingSongRevealTimerRef.current = null;
+      if (!autoPlayFullSongsRef.current) {
+        clearPendingSongReveal();
+        return;
+      }
+      playPendingSongReveal(true);
+    }, 3000);
+  };
+
+  const startConfirmedSongReveal = (target: PendingSongReveal | null) => {
+    if (!target || answerRevealCandidateRef.current !== target) return;
+    answerRevealCandidateRef.current = null;
+    startPendingSongRevealDelay(target);
+  };
+
+  const cancelAnswerSongReveal = () => {
+    answerRevealCandidateRef.current = null;
+    clearPendingSongReveal();
+  };
+
   const handleArmSprintPlayer = () => {
     const currentSlot = gameState.players[gameState.currentPlayerIndex];
 
@@ -1755,6 +1919,12 @@ const App: React.FC = () => {
     // const roundId = gameState.activeRoundId!;
     const progress = gameState.roundProgress[roundId];
     if (!progress) return;
+
+    const revealCandidate = !skipConfirmation && (status === 'correct' || status === 'wrong')
+      ? capturePendingSongReveal()
+      : null;
+    answerRevealCandidateRef.current = revealCandidate;
+    clearPendingSongReveal();
 
     const isFinalRound = roundId === 3;
     const isSprintRound = roundId === 4;
@@ -1870,13 +2040,14 @@ const App: React.FC = () => {
           setActiveNote(null);
           setCurrentRoundPoints(undefined);
         }
+        startConfirmedSongReveal(revealCandidate);
         setModal(null); // close confirmation modal
       };
 
       if (skipConfirmation) {
         finalizeSprintTurn();
       } else {
-        showModal(title, message, finalizeSprintTurn, status === 'correct' ? t.correct : t.noAssign, undefined, 'inline');
+        showModal(title, message, finalizeSprintTurn, status === 'correct' ? t.correct : t.noAssign, undefined, 'inline', cancelAnswerSongReveal);
       }
 
       return; // important: exit after showing modal
@@ -1953,13 +2124,14 @@ const App: React.FC = () => {
         setCurrentRoundPoints(undefined);
         setModal(null);
         playSFX(status === 'correct' ? SFX.correct : SFX.wrong);
+        startConfirmedSongReveal(revealCandidate);
 
       };
 
       if (skipConfirmation) {
         finalizeDuelTurn();
       } else {
-        showModal(status === 'correct' ? t.correct : t.wrong, t.confirmAction, finalizeDuelTurn, undefined, undefined, 'inline');
+        showModal(status === 'correct' ? t.correct : t.wrong, t.confirmAction, finalizeDuelTurn, undefined, undefined, 'inline', cancelAnswerSongReveal);
       }
       return;
     }
@@ -2095,6 +2267,7 @@ const App: React.FC = () => {
       setCurrentRoundPoints(undefined);
       setTimeLeft(undefined);
       setModal(null);
+      startConfirmedSongReveal(revealCandidate);
     };
 
     if (skipConfirmation) {
@@ -2106,7 +2279,8 @@ const App: React.FC = () => {
         finalizeStandardTurn,
         status === 'correct' ? t.correct : t.noAssign,
         undefined,
-        'inline'
+        'inline',
+        cancelAnswerSongReveal
       );
     }
   };
@@ -2164,6 +2338,7 @@ const App: React.FC = () => {
       setIsR3Finalized(false);
       setSelectedDuration(null);
       stopSong(true);
+      clearPendingSongReveal();
       setActiveNote({ categoryId: 'r3_final', noteIndex: 0 });
       setTimeLeft(undefined);
     } else if (roundId === 4) {
@@ -2224,6 +2399,10 @@ const App: React.FC = () => {
       return (
         <RoundSprint
           isAIModuleOpen={isAIModuleEnabled && isAIModuleOpen}
+          hasPendingReveal={!!pendingSongReveal}
+          autoPlayFullSongs={autoPlayFullSongs}
+          onAutoPlayFullSongsChange={handleAutoPlayFullSongsChange}
+          onPlayPendingReveal={() => playPendingSongReveal(true)}
           currentSong={aiContext.currentSong}
           currentCategory={aiContext.currentCategory}
           songContextKey={aiContext.songContextKey}
@@ -2483,6 +2662,10 @@ const App: React.FC = () => {
       return (
         <RoundDuel
           isAIModuleOpen={isAIModuleEnabled && isAIModuleOpen}
+          hasPendingReveal={!!pendingSongReveal}
+          autoPlayFullSongs={autoPlayFullSongs}
+          onAutoPlayFullSongsChange={handleAutoPlayFullSongsChange}
+          onPlayPendingReveal={() => playPendingSongReveal(true)}
           currentSong={aiContext.currentSong}
           currentCategory={aiContext.currentCategory}
           songContextKey={aiContext.songContextKey}
@@ -2527,6 +2710,10 @@ const App: React.FC = () => {
     return (
       <RoundStandard
         isAIModuleOpen={isAIModuleEnabled && isAIModuleOpen}
+        hasPendingReveal={!!pendingSongReveal}
+        autoPlayFullSongs={autoPlayFullSongs}
+        onAutoPlayFullSongsChange={handleAutoPlayFullSongsChange}
+        onPlayPendingReveal={() => playPendingSongReveal(true)}
         currentSong={aiContext.currentSong}
         currentCategory={aiContext.currentCategory}
         songContextKey={aiContext.songContextKey}
@@ -3084,7 +3271,7 @@ const App: React.FC = () => {
         {currentPage === 'round' && RoundView()}
         {currentPage === 'r3_select' && <R3SelectView />} {/* Changed from r6_select */}
         {currentPage === 'r4_select' && <R4SelectView />}
-        {modal && modal.position === 'center' && <ConfirmationModal isOpen={modal.isOpen} title={modal.title} message={modal.message} onConfirm={modal.onConfirm} onCancel={() => setModal(null)} confirmLabel={modal.confirmLabel} cancelLabel={modal.cancelLabel} position={modal.position} />}
+        {modal && modal.position === 'center' && <ConfirmationModal isOpen={modal.isOpen} title={modal.title} message={modal.message} onConfirm={modal.onConfirm} onCancel={() => { modal.onCancel?.(); setModal(null); }} confirmLabel={modal.confirmLabel} cancelLabel={modal.cancelLabel} position={modal.position} />}
         {showTimerSettings && <TimerSettings />}
         {showScoreboard && (
           <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/95 backdrop-blur-3xl p-10 animate-in fade-in duration-500">

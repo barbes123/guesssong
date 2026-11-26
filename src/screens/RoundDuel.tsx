@@ -19,6 +19,10 @@ interface RoundDuelProps {
   selectedDuration: number | null;
   isR3Finalized: boolean;
   isAIModuleOpen: boolean;
+  hasPendingReveal: boolean;
+  autoPlayFullSongs: boolean;
+  onAutoPlayFullSongsChange: (enabled: boolean) => void;
+  onPlayPendingReveal: () => void;
   currentSong: AiSong | null;
   currentCategory: AiCategory | null;
   songContextKey: string;
@@ -50,6 +54,10 @@ const RoundDuel: React.FC<RoundDuelProps> = ({
   selectedDuration,
   isR3Finalized,
   isAIModuleOpen,
+  hasPendingReveal,
+  autoPlayFullSongs,
+  onAutoPlayFullSongsChange,
+  onPlayPendingReveal,
   currentSong,
   currentCategory,
   songContextKey,
@@ -228,7 +236,7 @@ const RoundDuel: React.FC<RoundDuelProps> = ({
           <ControlPanel 
             gameState={gameState}
             isPlaying={isPlaying} 
-            onStart={() => onAudioControl('start')} 
+            onStart={() => hasPendingReveal ? onPlayPendingReveal() : onAudioControl('start')}
             onStop={() => onAudioControl('stop')} 
             onCorrect={() => onFinalizeTurn('correct')} 
             onWrong={() => onFinalizeTurn('wrong')} 
@@ -236,7 +244,10 @@ const RoundDuel: React.FC<RoundDuelProps> = ({
             onFinishRound={onFinishRound}
             t={t} 
             disabledActions={isAIModuleOpen || isR3Finalized || !!isSongUsed} 
-            isStartDisabled={!isR3Finalized && selectedDuration === null} 
+            isStartDisabled={!hasPendingReveal && !isR3Finalized && selectedDuration === null}
+            hasPendingReveal={hasPendingReveal}
+            autoPlayFullSongs={autoPlayFullSongs}
+            onAutoPlayFullSongsChange={onAutoPlayFullSongsChange}
           />
           
           <MusicTimeline 
@@ -258,7 +269,7 @@ const RoundDuel: React.FC<RoundDuelProps> = ({
               <p className="text-slate-400 text-[9px] mb-3 text-center">{modal.message}</p>
               <div className="flex flex-col gap-2">
                 <button onClick={modal.onConfirm} className="w-full py-2 rounded-lg bg-indigo-600 text-white font-black uppercase text-[9px]">{modal.confirmLabel}</button>
-                <button onClick={() => onSetModal(null)} className="w-full py-2 rounded-lg bg-slate-700 text-slate-300 font-bold uppercase text-[9px]">{modal.cancelLabel}</button>
+                <button onClick={() => { modal.onCancel?.(); onSetModal(null); }} className="w-full py-2 rounded-lg bg-slate-700 text-slate-300 font-bold uppercase text-[9px]">{modal.cancelLabel}</button>
               </div>
             </div>
           )}
