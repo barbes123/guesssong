@@ -139,6 +139,10 @@ app.post("/api/gift", async (req, res) => {
       typeof parsedResponse !== 'object' ||
       Array.isArray(parsedResponse) ||
       !validEvaluations.has(parsedResponse.evaluation) ||
+      typeof parsedResponse.score !== 'number' ||
+      !Number.isFinite(parsedResponse.score) ||
+      parsedResponse.score < 0 ||
+      parsedResponse.score > 1 ||
       typeof parsedResponse.message !== 'string' ||
       !parsedResponse.message.trim()
     ) {
@@ -146,7 +150,11 @@ app.post("/api/gift", async (req, res) => {
       return res.json(makeAIErrorResponse());
     }
 
-    console.log(giftSuggestions);
+    console.log('AI response:', {
+      evaluation: parsedResponse.evaluation,
+      score: parsedResponse.score,
+      message: parsedResponse.message,
+    });
 
     res.json({ giftSuggestions });
   } catch (e) {
