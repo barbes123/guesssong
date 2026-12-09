@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { translations } from './translations';
 import { Player, GameState, Page, Language, InputMode, Song } from './types';
 import { ROUND_DATA, getRoundData, getAvailableSets } from './data/index_data';

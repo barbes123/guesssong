@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { User, Edit3, Check, Star } from 'lucide-react';
 import { Player } from '../types';
 
@@ -111,6 +111,7 @@ const PlayerBoard: React.FC<PlayerBoardProps> = ({ players, currentPlayerIndex, 
                         setEditData(d => d ? { ...d, score: value } : null);
                       }
                     }}
+                    aria-label="Player score"
                     className="bg-slate-800 border border-slate-600 rounded px-2 w-24 text-center text-lg font-black text-indigo-400 outline-none"
                   />
                 ) : (
@@ -135,6 +136,7 @@ const PlayerBoard: React.FC<PlayerBoardProps> = ({ players, currentPlayerIndex, 
                         setEditData(d => d ? { ...d, stars: value } : null);
                       }
                     }}
+                    aria-label="Number of player stars"
                     className="bg-slate-800 border border-slate-600 rounded px-2 w-20 text-center text-lg font-black text-yellow-500 outline-none"
                   />
                 ) : (

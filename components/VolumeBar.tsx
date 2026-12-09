@@ -1,4 +1,4 @@
-import React from 'react';
+import { FC } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 
 interface VolumeBarProps {
@@ -30,6 +30,7 @@ const VolumeBar: React.FC<VolumeBarProps> = ({ volume, onVolumeChange, compact =
           step="0.01"
           value={volume}
           onChange={handleVolumeChange}
+          aria-label="Volume"
           className="w-24 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
           style={{
             background: `linear-gradient(to right, rgb(99, 102, 241) 0%, rgb(99, 102, 241) ${volume * 100}%, rgb(55, 65, 81) ${volume * 100}%, rgb(55, 65, 81) 100%)`
@@ -68,6 +69,7 @@ const VolumeBar: React.FC<VolumeBarProps> = ({ volume, onVolumeChange, compact =
           step="0.01"
           value={volume}
           onChange={handleVolumeChange}
+          aria-label="Volume"
           className="w-32 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
           style={{
             background: `linear-gradient(to right, rgb(99, 102, 241) 0%, rgb(99, 102, 241) ${volume * 100}%, rgb(55, 65, 81) ${volume * 100}%, rgb(55, 65, 81) 100%)`

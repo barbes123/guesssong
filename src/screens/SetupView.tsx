@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Users,
   XCircle,
@@ -123,7 +123,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                   <h2 className="text-lg sm:text-xl font-black text-white uppercase tracking-tight">
                     {isBuzzerConnected ? "Buzzer Hub Linked" : "Hub Disconnected"}
                   </h2>
-                  <p className={`text-xs font-bold uppercase tracking-widest ${isBuzzerConnected ? 'text-emerald-500' : (isBuzzAttempted ? 'text-yellow-500 animate-pulse' :'text-rose-500 animate-pulse')}`}>
+                  <p className={`text-xs font-bold uppercase tracking-widest ${isBuzzerConnected ? 'text-emerald-500' : (isBuzzAttempted ? 'text-yellow-500 animate-pulse' : 'text-rose-500 animate-pulse')}`}>
                     {/* {isBuzzerConnected ? "● Wireless Buzzers Ready" : "○ Waiting by for buzz server"} */}
                     {isBuzzerConnected
                       ? "● Wireless Buzzers Ready"
@@ -249,7 +249,8 @@ export const SetupView: React.FC<SetupViewProps> = ({
                             <button
                               type="button"
                               onClick={() => onRemovePlayer(manualPlayer.id)}
-                              className="text-[10px] font-black text-rose-500 uppercase tracking-widest hover:text-rose-400 text-left"
+                              // className="text-[10px] font-black text-rose-500 uppercase tracking-widest hover:text-rose-400 text-left"
+                              className="text-[10px] font-black text-rose-500 uppercase tracking-widest hover:text-rose-400 text-left py-2"
                             >
                               Release Slot
                             </button>
@@ -267,6 +268,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       <input
                         type="number"
                         disabled={!manualPlayer}
+                        aria-label="Player Score"
                         value={manualPlayer ? (localPlayers.find(lp => lp.id === manualPlayer.id)?.score || 0) : 0}
                         // FIX
                         onChange={(e) => { if (manualPlayer) handleLocalUpdate(manualPlayer.id, manualPlayer.name, parseInt(e.target.value) || 0); }}
@@ -369,6 +371,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         value={assignedPlayer ? (localPlayers.find(lp => lp.id === assignedPlayer.id)?.score || 0) : 0}
                         onChange={(e) => handleLocalUpdate(slotNumber, assignedPlayer?.name || '', parseInt(e.target.value) || 0)}
                         onBlur={() => handleSaveAndBlur(slotNumber)}
+                        aria-label="Player Score"
                         className={`w-20 h-16 border-2 rounded-2xl px-2 font-black text-2xl text-center outline-none transition-all ${assignedPlayer
                           ? 'bg-slate-800 border-emerald-500 text-emerald-400 focus:border-emerald-400'
                           : 'bg-slate-900/50 border-slate-800 text-slate-700 opacity-20'
@@ -486,6 +489,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         value={assignedPlayer ? (localPlayers.find(lp => lp.id === assignedPlayer.id)?.score || 0) : 0}
                         onChange={(e) => handleLocalUpdate(slotNumber, assignedPlayer?.name || '', parseInt(e.target.value) || 0)}
                         onBlur={() => handleSaveAndBlur(slotNumber)}
+                        aria-label="Player Score"
                         className={`w-20 h-16 border-2 rounded-2xl px-2 font-black text-2xl text-center outline-none transition-all ${assignedPlayer
                           ? 'bg-slate-800 border-indigo-500 text-indigo-400 focus:border-indigo-400'
                           : 'bg-slate-900/50 border-slate-800 text-slate-700 opacity-20'

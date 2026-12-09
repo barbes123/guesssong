@@ -1,5 +1,6 @@
 
-import React from 'react';
+// import React from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Music, VolumeX, Maximize, Minimize, Languages, Home, Play, RotateCcw, Wifi, WifiOff, Plug, Unplug, MonitorPlay, MonitorPause, Sparkles, Trophy } from 'lucide-react';
 import { Language } from '../types';
 
@@ -67,12 +68,12 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     <div className="fixed top-1 left-1/2 -translate-x-1/2 flex items-center gap-3 z-50">
       <div className="bg-slate-800/95 backdrop-blur-xl rounded-full shadow-2xl border border-slate-700/50 p-2 flex items-center gap-2">
 
-        {/* --- BUZZER CONNECTION STATUS --- */}       
+        {/* --- BUZZER CONNECTION STATUS --- */}
 
         <div className="grid grid-cols-2 gap-2">
           <div className={`flex items-center justify-center gap-2 px-4 py-2 rounded-full transition-all duration-500 ${grayDisconnectedIndicators
-              ? 'bg-gray-500/10 text-gray-400 border border-gray-500/20'
-              : isBuzzerConnected
+            ? 'bg-gray-500/10 text-gray-400 border border-gray-500/20'
+            : isBuzzerConnected
               ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
               : (isPadsConnected ? 'bg-gray-500/10 text-gray-400 border border-gray-500/20' : 'bg-rose-500/20 text-rose-500 border border-rose-500/40 animate-pulse')
             }`}>
@@ -83,8 +84,8 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
           </div>
 
           <div className={`flex items-center justify-center gap-2 px-4 py-2 rounded-full transition-all duration-500 ${grayDisconnectedIndicators
-              ? 'bg-gray-500/10 text-gray-400 border border-gray-500/20'
-              : isPadsConnected
+            ? 'bg-gray-500/10 text-gray-400 border border-gray-500/20'
+            : isPadsConnected
               ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
               : (isBuzzerConnected ? 'bg-gray-500/10 text-gray-400 border border-gray-500/20' : 'bg-rose-500/20 text-rose-500 border border-rose-500/40 animate-pulse')
             }`}>
@@ -108,6 +109,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
             step="0.01"
             value={volume}
             onChange={handleVolumeChange}
+            aria-label="Volume"
             className="w-20 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
             style={{
               background: `linear-gradient(to right, rgb(99, 102, 241) 0%, rgb(99, 102, 241) ${volume * 100}%, rgb(55, 65, 81) ${volume * 100}%, rgb(55, 65, 81) 100%)`
@@ -121,6 +123,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
         <button
           onClick={onGoHome}
           disabled={isLocked}
+          aria-label={t.mainMenu}
           className={`p-3 rounded-full transition-all ${isLocked ? 'opacity-30 cursor-not-allowed' : 'hover:bg-slate-700 text-slate-300 hover:scale-110'}`}
           title={isLocked ? t.waitingTurn : t.mainMenu}
         >
@@ -129,6 +132,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
         <button
           onClick={onGoStart}
           disabled={isLocked}
+          aria-label={t.startPage}
           className={`p-3 rounded-full transition-all ${isLocked ? 'opacity-30 cursor-not-allowed' : 'hover:bg-slate-700 text-slate-300 hover:scale-110'}`}
           title={isLocked ? t.waitingTurn : t.startPage}
         >
@@ -152,6 +156,9 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
         </button>
         <button
           onClick={onMusicToggle}
+          aria-label={isMusicEnabled ? 'Mute music' : 'Enable music'}
+          aria-pressed={isMusicEnabled}
+          title={isMusicEnabled ? 'Mute music' : 'Enable music'}
           className={`p-3 rounded-full transition-all hover:scale-110 ${isMusicEnabled ? 'text-indigo-400 bg-indigo-900/40' : 'text-slate-500 bg-slate-900/40'}`}
         >
           {isMusicEnabled ? <Music size={24} /> : <VolumeX size={24} />}
@@ -197,6 +204,8 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
         </button>
         <button
           onClick={onFullscreenToggle}
+          aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+          title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
           className="p-3 hover:bg-slate-700 rounded-full transition-all text-slate-300 hover:scale-110"
         >
           {isFullscreen ? <Minimize size={24} /> : <Maximize size={24} />}

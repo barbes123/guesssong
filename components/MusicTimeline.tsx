@@ -1,4 +1,4 @@
-import React from 'react';
+import {FC} from 'react';
 
 interface MusicTimelineProps {
   isPlaying: boolean;
@@ -36,6 +36,7 @@ const MusicTimeline: React.FC<MusicTimelineProps> = ({
         max={total} 
         value={current} 
         onChange={onSeek} 
+        aria-label="Volume"
         className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500 mb-2" 
       />
       <div className="flex justify-between text-[10px] font-bold text-slate-400 tabular-nums">
