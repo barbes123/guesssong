@@ -20,8 +20,6 @@ import PlayerScreen from './src/displays/PlayerScreen';
 import LeaderDisplay from './src/displays/LeaderDisplay'; // Leader display for host notes
 import AiDisplay from './src/displays/AiDisplay'; // Leader display for host notes
 
-// import { useBuzzer } from './src/hooks/useBuzzer';
-// import { usePads } from './src/hooks/usePads';
 import { useGameEngine } from './src/hooks/useGameEngine';
 
 import { saveScoreSnapshot, downloadFinalLog } from './src/utils/logger';
@@ -411,72 +409,6 @@ const App: React.FC = () => {
     handleToggleBuzz,
   } = engine;
 
-  // useEffect(() => {
-  //   const syncInterval = setInterval(() => {
-  //     const stateData = stateToShareRef.current;
-  //     if (!stateData) return;
-
-  //     // DEBUG: Log if popup is being synced
-  //     if (stateData.showBuzzerPopup) {
-  //       console.log('📤 [App.tsx] Syncing buzzer popup to localStorage:', {
-  //         showBuzzerPopup: stateData.showBuzzerPopup,
-  //         playerName: stateData.buzzerPlayerName,
-  //         points: stateData.buzzerPoints,
-  //         isWarmup: stateData.isWarmup,
-  //         timestamp: new Date().toISOString()
-  //       });
-  //     }
-
-  //     // 1. SYNC TO PLAYER DISPLAY (Same Laptop)
-  //     // This fixed the "Stuck on Starting Page" issue for /display
-  //     try {
-  //       localStorage.setItem('musicQuizPlayerState', JSON.stringify(stateData));
-  //     } catch (e) {
-  //       console.error("Local storage sync error", e);
-  //     }
-
-  //     // 2. SYNC TO LEADER DISPLAY (Phone / Network)
-  //     // Removed isBuzzerConnected so it works in "Manual Mode"
-  //     if (buzzerSocket?.connected) {
-  //       buzzerSocket.emit('updateGameState', stateData);
-  //     }
-  //   }, 500);
-
-  //   return () => clearInterval(syncInterval);
-  // }, [buzzerSocket]);
-
-
-  // useEffect(() => {
-  //   const stateSocketUrl =
-  //     `http://${configBuzz.SERVER_IP}:${configBuzz.LEADER_PORT}`;
-
-  //   const stateSocket = io(stateSocketUrl, {
-  //     reconnection: true,
-  //     reconnectionDelay: 1000,
-  //     reconnectionAttempts: Infinity,
-  //     transports: ['websocket', 'polling']
-  //   });
-
-  //   stateSocket.on('connect', () => {
-  //     console.log('[STATE SYNC] Connected to:', stateSocketUrl);
-  //   });
-
-  //   stateSocket.on('connect_error', (error) => {
-  //     console.error('[STATE SYNC] Connection error:', error.message);
-  //   });
-
-  //   const syncInterval = setInterval(() => {
-  //     const stateData = stateToShareRef.current;
-  //     if (!stateData || !stateSocket.connected) return;
-
-  //     stateSocket.emit('updateGameState', stateData);
-  //   }, 500);
-
-  //   return () => {
-  //     clearInterval(syncInterval);
-  //     stateSocket.disconnect();
-  //   };
-  // }, []);
 
   useEffect(() => {
     const stateSocketUrl =
@@ -536,7 +468,6 @@ const App: React.FC = () => {
     };
   }, []);
 
-
   // Show popup on PlayerScreen when buzzer is pressed in rounds 0,1,2
   useEffect(() => {
     const validRounds = [0, 1, 2];
@@ -554,9 +485,6 @@ const App: React.FC = () => {
     if (currentRoundId === null || currentRoundId === undefined || !validRounds.includes(currentRoundId) || !activeNote) {
       return;
     }
-
-    // const buzzingPlayer = gameState.players.find(p => p.hubId === activeResponder);
-    // if (!buzzingPlayer) return;
 
     const buzzingPlayer = gameState.players.find(p => {
       if (inputMode === 'USB_PADS') {
@@ -822,93 +750,6 @@ const App: React.FC = () => {
     }));
   };
 
-  // const handleAddPlayer = (nameOrEvent?: any, socketId?: string, slotNumber?: number) => {
-  //   const actualName = typeof nameOrEvent === 'string' ? nameOrEvent : '';
-
-  //   if (socketId && slotNumber) {
-  //     setBuzzerMapping(prevMap => ({ ...prevMap, [socketId]: slotNumber }));
-  //   }
-
-  //   setGameState(prev => {
-  //     // 1. Identify which slot we are targeting (1, 2, or 3)
-  //     let targetId: number;
-
-  //     if (slotNumber) {
-  //       targetId = slotNumber;
-  //     } else {
-  //       // If manual "Add Player" was clicked, find the first slot without a name
-  //       const emptySlot = [1, 2, 3].find(id => {
-  //         const p = prev.players.find(player => player.id === id);
-  //         return !p || !p.name;
-  //       });
-  //       targetId = emptySlot || 0;
-  //     }
-
-  //     if (targetId === 0 || targetId > 3) return prev;
-
-  //     // 2. For buzz mode: ensure we have slots 1, 2, and 3 represented
-  //     // For manual mode: only update the target slot
-  //     if (socketId) {
-  //       // BUZZ MODE: Create/update all 3 slots
-  //       const slots = [1, 2, 3];
-  //       const updatedPlayers = slots.map(id => {
-  //         const existing = prev.players.find(p => p.id === id);
-
-  //         if (id === targetId) {
-  //           return {
-  //             id: id,
-  //             name: actualName,
-  //             score: existing ? existing.score : 0,
-  //             stars: existing ? existing.stars : 0,
-  //             hubId: socketId,
-  //           };
-  //         }
-
-  //         // If another slot has the same phone, clear it
-  //         if (existing && existing.hubId === socketId) {
-  //           return { id: id, name: '', score: 0, stars: 0, hubId: '' };
-  //         }
-
-  //         // Keep existing or empty
-  //         return existing || { id: id, name: '', score: 0, stars: 0, hubId: '' };
-  //       });
-
-  //       // setBuzzerMapping(prevMap => ({ ...prevMap, [socketId]: targetId }));
-  //       return {
-  //         ...prev,
-  //         players: updatedPlayers
-  //       };
-  //     } else {
-  //       // MANUAL MODE: Ensure all 3 slots exist, but only add names when user clicks "Add Player"
-  //       if (prev.players.length >= 3) return prev;
-  //       const nextId = prev.players.length + 1;
-  //       const newPlayer = {
-  //         id: nextId,
-  //         name: actualName || '', // Start with empty name
-  //         score: 0,
-  //         stars: 0,
-  //         hubId: '',
-  //       };
-
-  //       return {
-  //         ...prev,
-  //         players: [...prev.players, newPlayer]
-  //       };
-
-  //       // return {
-  //       //   ...prev,
-  //       //   players: updatedPlayers
-  //       // };
-  //     }
-  //   });
-  // };
-  // const handleRemovePlayer = (id: number) => {
-  //   setGameState(prev => ({
-  //     ...prev,
-  //     players: prev.players.filter(p => p.id !== id)
-  //   }));
-  // };
-
   const showModal = (
     title: string,
     message: string,
@@ -961,14 +802,6 @@ const App: React.FC = () => {
       roundProgress: {}
     }));
 
-    // if (buzzerSocket) {
-    //   buzzerSocket.emit('updateGameState', {
-    //     currentPage: 'setup',  // This forces Display back to start
-    //     currentSong: null,     // Clears the "Ёлочка" info
-    //     activeResponder: null, // Clears the "Buzzer" light
-    //     players: []            // Optional: clears player list on display
-    //   });
-    // }
     if (buzzerSocket) {
       // 1. ADDED: Lock the physical buzzers (Hardware level)
       buzzerSocket.emit('gameAction', {
@@ -1194,35 +1027,6 @@ const App: React.FC = () => {
       setCurrentPage('round');
       return;
     }
-    // if (roundId === 0) {
-    //   const pointMap0: { [categoryId: string]: number[] } = {};
-    //   const selectedSetId0 = gameState.roundSets[1] || 'default';
-    //   const roundData0 = getRoundData(1, selectedSetId0) || [];
-    //   roundData0.forEach((cat) => {
-    //     pointMap0[cat.id] = shuffle(INITIAL_POINTS);
-    //   });
-
-    //   setGameState(prev => ({
-    //     ...prev,
-    //     roundProgress: {
-    //       ...prev.roundProgress,
-    //       [0]: {
-    //         usedNotes: new Set(),
-    //         activatedCategories: new Set(),
-    //         pointMap: pointMap0,
-    //         activationCounts: {},
-    //         persistentPoints: {},
-    //         results: {}
-    //       }
-    //     },
-    //     currentPlayerIndex: 0,
-    //     activeRoundId: 0
-    //   }));
-    //   // Clear the warmup flag once initialized
-    //   setIncludeWarmupStart(false);
-    //   setCurrentPage('round');
-    //   return;
-    // }
 
     // ROUNDS 1 & 2 (regular rounds)
     const pointPool = [];
@@ -2140,11 +1944,6 @@ const App: React.FC = () => {
     // ROUNDS 1 & 2: STANDARD LOGIC
     // =========================================================
 
-    // const buzzerIdx = gameState.players.findIndex(p => p.hubId === activeResponder);
-    // const targetPlayerIndex = (activeResponder && buzzerIdx !== -1)
-    //   ? buzzerIdx
-    //   : gameState.currentPlayerIndex;
-
     const buzzerIdx = gameState.players.findIndex(p => {
       if (inputMode === 'USB_PADS') {
         return String(p.padsId) === String(activeResponder);
@@ -2443,221 +2242,11 @@ const App: React.FC = () => {
           onStopSong={stopSong}
           onShowRoundSummary={() => setShowScoreboard(true)}
           onArmSprintPlayer={handleArmSprintPlayer}
-          onFinishRound={handleFinishRoundManual} // 🟢 This connects your new button!
+          onFinishRound={handleFinishRoundManual} 
         />
       );
     }
 
-    // if (isSprintRound) {
-    //   const selectedSetId = gameState.roundSets[roundId] || 'default';
-    //   const roundData = getRoundData(roundId, selectedSetId) || [];
-    //   if (!roundData || roundData.length === 0) return null;
-    //   const currentPlayer = gameState.players[gameState.currentPlayerIndex];
-    //   const pId = currentPlayer.id;
-    //   let playerProg = progress.r4PlayerProgress?.[pId];
-
-    //   // If playerProg doesn't exist, initialize it
-    //   if (!playerProg && progress.r4PlayerProgress) {
-    //     playerProg = {
-    //       correctIndices: new Set(),
-    //       wrongIndex: null,
-    //       hasFinished: false,
-    //       timeSpent: 0
-    //     };
-    //     setGameState(prev => ({
-    //       ...prev,
-    //       roundProgress: {
-    //         ...prev.roundProgress,
-    //         [4]: {
-    //           ...prev.roundProgress[4],
-    //           r4PlayerProgress: {
-    //             ...prev.roundProgress[4].r4PlayerProgress,
-    //             [pId]: playerProg
-    //           }
-    //         }
-    //       }
-    //     }));
-    //   }
-
-    //   if (!playerProg) return null;
-    //   const usedRowsSet = progress.usedRows || new Set();
-    //   return (
-    //     <div className="min-h-screen bg-slate-950 p-6 pt-20">
-    //       <div className="max-w-[1600px] mx-auto flex gap-8">
-    //         <div className="flex-1 flex flex-col gap-8">
-    //           <div className="bg-slate-900/80 backdrop-blur-xl rounded-3xl p-8 border-2 border-slate-800 text-center relative overflow-hidden shadow-2xl">
-    //             <div className="flex items-center justify-between mb-6">
-    //               <div className="flex items-center gap-4">
-    //                 <div className="bg-indigo-600 text-white w-14 h-14 rounded-xl flex items-center justify-center text-3xl font-black shadow-lg shadow-indigo-900/30 ring-4 ring-indigo-500/20">4</div>
-    //                 <div>
-    //                   <h2 className="text-4xl font-black text-white tracking-tighter uppercase">SPRINT</h2>
-    //                   <div className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mt-1">{t.round} 4</div>
-    //                 </div>
-    //               </div>
-    //               <div className="flex gap-2">
-    //                 <button
-    //                   onClick={() => {
-    //                     if (isPlaying) return;
-    //                     stopSong();
-    //                     initializeRound(4); // Go to Round 3 (final)
-    //                     navigateTo('round', 3);
-    //                   }}
-    //                   className={`p-3 rounded-lg transition-all ${isPlaying
-    //                     ? 'opacity-20 cursor-not-allowed bg-slate-800'
-    //                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:scale-105 active:scale-95 shadow-lg'
-    //                     }`}
-    //                   disabled={isPlaying}
-    //                 >
-    //                   <ChevronLeft size={24} />
-    //                 </button>
-
-    //                 <button
-    //                   className="p-3 bg-slate-800/20 text-slate-700 rounded-lg cursor-not-allowed transition-all"
-    //                   disabled
-    //                 >
-    //                   <ChevronRight size={24} />
-    //                 </button>
-    //               </div>
-    //             </div>
-
-    //             {!r4IsActiveSession && (
-    //               <div className="mb-6 flex justify-center">
-    //                 <button onClick={() => setShowTimerSettings(true)} className="px-6 py-3 bg-slate-800 text-white rounded-2xl font-bold border-2 border-slate-700 hover:bg-slate-700 transition-all flex items-center gap-2 shadow-md">
-    //                   <Timer size={18} />
-    //                   {t.timerSettings || "Timer Settings"}
-    //                 </button>
-    //               </div>
-    //             )}
-
-    //             {r4IsActiveSession && (
-    //               <div className="mb-6 flex items-center justify-center gap-4"><div className="bg-slate-800/50 px-6 py-3 rounded-2xl border-2 border-slate-700"><div className="text-xs font-black text-slate-500 uppercase tracking-widest mb-1">{t.timeLeft || "Time Left"}</div><div className={`text-4xl font-black tabular-nums ${timeLeft && timeLeft <= 10 ? 'text-rose-500 animate-pulse' : 'text-indigo-400'}`}>{formatTime(timeLeft)}</div></div><button onClick={() => setShowTimerSettings(true)} className="px-6 py-3 bg-slate-800 text-white rounded-2xl font-bold border-2 border-slate-700">{t.settings || "Settings"}</button></div>
-    //             )}
-    //             <div className="mb-10">{[0].map(row => {
-    //               const startIdx = row * 7; const isPlayerRow = selectedRow === row; const isRowUsed = usedRowsSet.has(row);
-    //               return (<div key={row} className={`mb-5 p-5 rounded-2xl border-3 ${isPlayerRow && r4IsActiveSession ? 'bg-slate-800/50 border-slate-600' : isRowUsed ? 'opacity-50' : 'bg-slate-900/30'}`}><div className="text-sm font-black text-slate-400 mb-4 uppercase">Row {row + 1}</div><div className="grid grid-cols-7 gap-3">{Array.from({ length: 7 }, (_, i) => startIdx + i).map(songIdx => {
-    //                 const isCorrect = playerProg?.correctIndices.has(songIdx); const isWrong = playerProg?.wrongIndex === songIdx; const isActive = r4CurrentSongIdx === songIdx; const isSelectable = !playerProg?.hasFinished && !isRowUsed && (!r4IsActiveSession || (isPlayerRow && r4IsActiveSession && !isCorrect));
-    //                 return (<button key={songIdx} onClick={() => { if (isSelectable || playerProg?.hasFinished || isCorrect || isWrong) handleNoteClick('r4_sprint', songIdx); }} className={`h-16 rounded-lg border-2 transition-all flex flex-col items-center justify-center ${isActive && r4IsActiveSession ? 'bg-indigo-600 border-white scale-110 z-10' :
-    //                   isCorrect ? 'bg-emerald-600 border-emerald-400' :
-    //                     isWrong ? 'bg-rose-600 border-rose-400' :
-    //                       playedButNotEvaluated.includes(songIdx) ? 'bg-yellow-600 border-yellow-400' :
-    //                         isSelectable ? 'bg-slate-800 border-slate-600 hover:bg-slate-700' :
-    //                           'bg-slate-900/50 opacity-60'
-    //                   }`}>{isCorrect ? <CheckCircle size={18} /> : isWrong ? <XCircle size={18} /> : <MusicIcon size={18} />}</button>);
-    //               })}</div></div>);
-    //             })}</div>
-    //             {!r4IsActiveSession && playerProg?.hasFinished && (<div className="flex flex-col items-center animate-in fade-in duration-700"><div className="text-2xl font-black text-indigo-400 mb-3 uppercase">{playerProg.correctIndices.size === 7 ? t.perfectRound || "Perfect Round!" : `${playerProg.correctIndices.size} Correct`}</div><button onClick={() => { setR4IsActiveSession(false); setSelectedRow(null); setActiveNote(null); setTimeLeft(undefined); setPlayedButNotEvaluated([]); }} className="py-4 px-12 rounded-2xl bg-indigo-600 text-white font-black text-xl uppercase">{t.continue || "Continue"}</button></div>)}
-    //           </div>
-    //           <div className="bg-slate-900/50 p-6 rounded-3xl border-2 border-slate-800"><PlayerBoard players={gameState.players} currentPlayerIndex={gameState.currentPlayerIndex} onUpdatePlayer={handleUpdatePlayer} onSetCurrentPlayer={(idx) => { if (r4IsActiveSession) return; showModal(t.playerName, t.confirmPlayerActive, () => { setGameState(prev => ({ ...prev, currentPlayerIndex: idx })); setR4IsActiveSession(false); setModal(null); }); }} t={t} /></div>
-    //         </div>
-
-    //         <div className="w-[380px] flex flex-col gap-6 relative">
-    //           <div className="bg-slate-800 rounded-2xl p-6 border-2 border-slate-700 shadow-lg flex flex-col items-center gap-2">
-    //             <div className="text-2xl font-black text-white text-center truncate w-full">{currentPlayer.name || `Player ${gameState.currentPlayerIndex + 1}`}
-    //             </div>
-    //             <div className="bg-indigo-900/40 px-10 py-4 rounded-3xl border-2 border-indigo-500/30 shadow-inner">
-    //               <span className="text-4xl font-black text-indigo-400 tabular-nums">
-    //                 {currentPlayer.score} <span className="text-xs uppercase opacity-60 ml-2 tracking-widest">PTS</span>
-    //               </span>
-    //             </div>
-    //           </div>
-
-    //           <div className="bg-slate-800 rounded-[3rem] p-8 border-2 border-slate-700 shadow-2xl">
-    //             <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest text-center mb-6"> {t.round5Progress || "ROUND 4 PROGRESS"}</h3>
-
-    //             <div className="bg-slate-900/60 rounded-2xl p-6 mb-4 border border-slate-700">
-    //               <div className="flex justify-between items-center mb-2">
-    //                 <span className="text-slate-400 text-sm font-bold">  {t.sessionPoints || "Session Points"} </span>
-    //                 <span className="text-3xl font-black text-emerald-400">
-    //                   {(() => {
-    //                     const pId = currentPlayer.id;
-    //                     const playerProg = progress.r4PlayerProgress?.[pId];
-    //                     const correctCount = playerProg?.correctIndices?.size || 0;
-    //                     const isCurrentSongCorrect = playerProg?.correctIndices?.has(r4CurrentSongIdx);
-    //                     const currentBonus = correctCount === 7 ? 300 : 0;
-
-    //                     let sessionPoints = correctCount * 10;
-
-    //                     if (isCurrentSongCorrect && r4IsActiveSession) {
-    //                       sessionPoints += 10;
-    //                     }
-
-    //                     if (correctCount === 7 || (correctCount === 6 && isCurrentSongCorrect)) {
-    //                       sessionPoints += 300;
-    //                     }
-
-    //                     return sessionPoints;
-    //                   })()}
-    //                 </span>
-    //               </div>
-    //               <div className="text-xs text-slate-500 font-medium"> {t.tenPerCorrect || "+10 per correct song"}
-    //               </div>
-    //             </div>
-
-    //             <div className="bg-slate-900/60 rounded-2xl p-6 border border-slate-700">
-    //               <div className="flex justify-between items-center">
-    //                 <div>
-    //                   <span className="text-slate-400 text-sm font-bold block"> {t.perfectRoundBonus || "Perfect Round Bonus"}</span>
-    //                   <span className="text-xs text-slate-500">{t.all7Correct || "All 7 songs correct"}</span>
-    //                 </div>
-    //                 <div className={`text-2xl font-black ${(() => {
-    //                   const pId = currentPlayer.id;
-    //                   const playerProg = progress.r4PlayerProgress?.[pId];
-    //                   return (playerProg?.correctIndices?.size || 0) === 7 ? 'text-yellow-400' : 'text-slate-600';
-    //                 })()}`}>
-    //                   +300
-    //                 </div>
-    //               </div>
-    //               <div className="mt-4 flex gap-1">
-    //                 {Array.from({ length: 7 }).map((_, idx) => {
-    //                   const pId = currentPlayer.id;
-    //                   const playerProg = progress.r4PlayerProgress?.[pId];
-    //                   const isCorrect = playerProg?.correctIndices?.has(selectedRow !== null ? selectedRow * 7 + idx : idx);
-    //                   return (
-    //                     <div
-    //                       key={idx}
-    //                       className={`flex-1 h-2 rounded-full ${isCorrect ? 'bg-emerald-500' : 'bg-slate-700'
-    //                         }`}
-    //                     />
-    //                   );
-    //                 })}
-    //               </div>
-    //             </div>
-    //           </div>
-
-    //           <ControlPanel
-    //             isPlaying={isPlaying}
-    //             onStart={() => handleAudioControl('start')}
-    //             onStop={() => handleAudioControl('stop')}
-    //             onCorrect={() => handleFinalizeTurn('correct')}
-    //             onWrong={() => handleFinalizeTurn('wrong')}
-    //             onSkip={() => handleFinalizeTurn('skip')}
-    //             timeLeft={timeLeft}
-    //             t={t}
-    //             disabledActions={!r4IsActiveSession || timeLeft === 0}
-    //             isStartDisabled={false}
-    //           />
-
-    //           <MusicTimeline />
-
-    //           {modal?.isOpen && modal.position === 'inline' && (
-    //             <ConfirmationModal
-    //               isOpen={modal.isOpen}
-    //               title={modal.title}
-    //               message={modal.message}
-    //               onConfirm={modal.onConfirm}
-    //               onCancel={() => setModal(null)}
-    //               confirmLabel={modal.confirmLabel}
-    //               cancelLabel={modal.cancelLabel}
-    //               position={modal.position}
-    //             />
-    //           )}
-    //         </div>
-    //       </div>
-    //     </div>
-    //   );
-    // }
-
-    // Inside App.tsx -> RoundView function
     if (isFinalRound) {
       return (
         <RoundDuel
