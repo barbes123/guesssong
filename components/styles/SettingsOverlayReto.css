@@ -1,0 +1,104 @@
+/* RetroShow theme overrides for the SettingsOverlay component. */
+.retro-show.settings-overlay {
+  position: fixed;
+  min-height: 0;
+  color: var(--retro-cream, #fff0b4);
+  background: transparent;
+  isolation: auto;
+}
+
+.retro-show.settings-overlay::before,
+.retro-show.settings-overlay::after {
+  display: none;
+}
+
+.retro-show .settings-overlay__bar {
+  border: 2px solid #e7a72b;
+  background: linear-gradient(#8c122b, #3b0b1d);
+  box-shadow: 0 0 15px rgba(255, 180, 25, 0.35), inset 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.retro-show .settings-overlay__status--muted {
+  border-color: rgba(197, 139, 145, 0.25);
+  background: rgba(120, 11, 34, 0.25);
+  color: #c58b91;
+}
+
+.retro-show .settings-overlay__status--connected {
+  border-color: rgba(255, 204, 39, 0.55);
+  background: rgba(255, 157, 0, 0.12);
+  color: #ffd34a;
+}
+
+.retro-show .settings-overlay__status--disconnected {
+  border-color: rgba(201, 21, 50, 0.75);
+  background: rgba(201, 21, 50, 0.3);
+  color: #fff0b4;
+  box-shadow: 0 0 10px rgba(201, 21, 50, 0.35);
+}
+
+.retro-show .settings-overlay__divider {
+  background-color: #a52a3b;
+}
+
+.retro-show .settings-overlay__volume-icon,
+.retro-show .settings-overlay__volume-value {
+  color: #c58b91;
+}
+
+.retro-show .settings-overlay__slider {
+  accent-color: var(--retro-gold, #ffcc27);
+}
+
+.retro-show .settings-overlay__button {
+  color: #ffe38a;
+}
+
+.retro-show .settings-overlay__button:focus-visible {
+  outline-color: #fff06a;
+  box-shadow: 0 0 12px rgba(255, 190, 55, 0.45);
+}
+
+.retro-show .settings-overlay__button--nav:hover:not(:disabled),
+.retro-show .settings-overlay__button--language:hover,
+.retro-show .settings-overlay__button--fullscreen:hover,
+.retro-show .settings-overlay__button--ai:not(.is-disabled):not(.is-active):hover,
+.retro-show .settings-overlay__button--toggle:not(.is-active):hover {
+  background: linear-gradient(#8c122b, #3b0b1d);
+  box-shadow: 0 0 12px rgba(255, 180, 25, 0.35), inset 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.retro-show .settings-overlay__button--reset {
+  color: #ff8a9c;
+}
+
+.retro-show .settings-overlay__button--reset:hover:not(:disabled) {
+  background: rgba(201, 21, 50, 0.45);
+  box-shadow: 0 0 12px rgba(201, 21, 50, 0.4);
+}
+
+.retro-show .settings-overlay__language-label {
+  color: #ffe38a;
+}
+
+.retro-show .settings-overlay__button--music.is-active,
+.retro-show .settings-overlay__button--ai.is-active,
+.retro-show .settings-overlay__button--toggle.is-active {
+  border: 1px solid #e7a72b;
+  background: linear-gradient(#8c122b, #3b0b1d);
+  color: #fff06a;
+  box-shadow: 0 0 12px rgba(255, 190, 35, 0.35), inset 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.retro-show .settings-overlay__button--music.is-inactive,
+.retro-show .settings-overlay__button--ai.is-disabled {
+  background: rgba(30, 8, 23, 0.7);
+  color: #875963;
+}
+
+.retro-show .settings-overlay__tooltip {
+  border-color: #e7a72b;
+  background: linear-gradient(#8c122b, #3b0b1d);
+  color: #fff0b4;
+  box-shadow: 0 0 14px rgba(255, 180, 25, 0.3);
+}
