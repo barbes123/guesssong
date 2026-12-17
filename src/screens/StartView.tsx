@@ -1,8 +1,8 @@
 import React from 'react';
 import { PlayCircle, Music as MusicIcon, ChevronRight, Trophy, Sparkles } from 'lucide-react';
 import { getAvailableSets } from '../../data/index_data'; 
-import './StartViewRetro.css';
-// import './StartView.css';
+import './styles/StartViewRetro.css';
+// import './styles/StartView.css';
 
 interface StartViewProps {
   t: any;

@@ -13,6 +13,7 @@ import {
   Usb
 } from 'lucide-react';
 import { Player, InputMode } from '../../types';
+import './styles/SetupViewRetro.css';
 
 const ENABLE_CONNECT_HUB = false;
 
@@ -106,7 +107,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 p-4 sm:p-6 pt-20 sm:pt-24 animate-in fade-in duration-700">
+    <div className="setup-view-retro min-h-screen bg-slate-950 p-4 sm:p-6 pt-20 sm:pt-24 animate-in fade-in duration-700">
       <div className="max-w-[1400px] mx-auto space-y-5">
 
         {/* 1. TOP PANEL: Dual Hardware Status Check */}

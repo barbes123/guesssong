@@ -1,0 +1,208 @@
+.setup-view-retro {
+  --retro-bg: #160914;
+  --retro-bg-deep: #0c0610;
+  --retro-red: #c91532;
+  --retro-red-dark: #780b22;
+  --retro-gold: #ffcc27;
+  --retro-orange: #ff9d00;
+  --retro-pink: #f28ad9;
+  --retro-cream: #fff0b4;
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(rgba(15, 3, 14, 0.8), rgba(15, 3, 14, 0.8)),
+    url("/zastavka.png") center / cover no-repeat !important;
+  color: var(--retro-cream);
+}
+
+.setup-view-retro::before,
+.setup-view-retro::after {
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  width: 240px;
+  height: 100vh;
+  background-image: radial-gradient(circle, #a51a35 0 13px, #4b1025 14px, transparent 17px);
+  background-size: 42px 42px;
+  filter: drop-shadow(0 0 8px rgba(255, 43, 67, 0.45));
+  opacity: 0.38;
+  pointer-events: none;
+  content: "";
+}
+
+.setup-view-retro::before {
+  left: -65px;
+}
+
+.setup-view-retro::after {
+  right: -65px;
+}
+
+.setup-view-retro > div {
+  position: relative;
+}
+
+.setup-view-retro h2,
+.setup-view-retro h3 {
+  color: #fff3cf !important;
+  text-shadow: 0 2px 2px #390713, 0 0 12px rgba(255, 190, 55, 0.2);
+}
+
+.setup-view-retro [class~="text-white"] {
+  color: #fff3cf !important;
+}
+
+.setup-view-retro [class~="text-slate-400"],
+.setup-view-retro [class~="text-slate-500"],
+.setup-view-retro [class~="text-slate-600"] {
+  color: #c58b91 !important;
+}
+
+.setup-view-retro [class~="text-indigo-400"],
+.setup-view-retro [class~="text-indigo-500"],
+.setup-view-retro [class~="text-emerald-400"],
+.setup-view-retro [class~="text-emerald-500"] {
+  color: #ffd34a !important;
+}
+
+.setup-view-retro [class~="text-rose-500"],
+.setup-view-retro [class~="text-rose-400"] {
+  color: #ff8a9c !important;
+}
+
+.setup-view-retro > div > div > div[class~="rounded-3xl"][class~="border-2"] {
+  border-color: #a52a3b !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, rgba(92, 12, 34, 0.94), rgba(30, 8, 23, 0.96)) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08), 0 0 12px rgba(186, 28, 54, 0.2) !important;
+  transition: border-color 300ms, box-shadow 300ms, opacity 300ms;
+}
+
+.setup-view-retro [class~="bg-emerald-900/20"],
+.setup-view-retro [class~="bg-indigo-900/20"] {
+  background: linear-gradient(145deg, rgba(92, 12, 34, 0.94), rgba(30, 8, 23, 0.96)) !important;
+}
+
+.setup-view-retro [class~="border-emerald-500/50"],
+.setup-view-retro [class~="border-indigo-500/50"],
+.setup-view-retro [class~="border-indigo-500"] {
+  border-color: #e7a72b !important;
+}
+
+.setup-view-retro [class~="bg-slate-900/50"],
+.setup-view-retro [class~="bg-slate-900/30"],
+.setup-view-retro [class~="bg-slate-900"] {
+  background: linear-gradient(145deg, rgba(92, 12, 34, 0.94), rgba(30, 8, 23, 0.96)) !important;
+}
+
+.setup-view-retro [class~="border-slate-800"],
+.setup-view-retro [class~="border-slate-700"] {
+  border-color: #713044 !important;
+}
+
+.setup-view-retro [class~="bg-slate-800"],
+.setup-view-retro [class~="bg-slate-800/50"] {
+  background-color: rgba(68, 20, 42, 0.86) !important;
+}
+
+.setup-view-retro [class~="bg-slate-950/50"] {
+  border-color: #713044 !important;
+  background-color: rgba(20, 7, 18, 0.72) !important;
+}
+
+.setup-view-retro [class~="bg-indigo-500"],
+.setup-view-retro [class~="bg-emerald-500"] {
+  background-color: #c91532 !important;
+  color: #fff0b4 !important;
+}
+
+.setup-view-retro [class~="bg-indigo-500/20"],
+.setup-view-retro [class~="bg-emerald-500/20"] {
+  border-color: #e7a72b !important;
+  background-color: rgba(255, 157, 0, 0.12) !important;
+}
+
+.setup-view-retro [class~="grayscale"] {
+  filter: grayscale(0.35);
+}
+
+.setup-view-retro [class~="w-12"][class~="h-12"] {
+  border-color: #e7a72b !important;
+  background: linear-gradient(#8c122b, #3b0b1d) !important;
+  color: #ffe38a !important;
+  box-shadow: 0 0 12px rgba(255, 180, 25, 0.25), inset 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.setup-view-retro input {
+  border-color: #a52a3b !important;
+  background-color: rgba(30, 8, 23, 0.9) !important;
+  color: #fff3cf !important;
+}
+
+.setup-view-retro input:focus {
+  border-color: #ffd34a !important;
+  box-shadow: 0 0 0 2px rgba(255, 211, 74, 0.22);
+}
+
+.setup-view-retro input:disabled {
+  color: #875963 !important;
+}
+
+.setup-view-retro button {
+  transition: transform 150ms, border-color 150ms, background-color 150ms, box-shadow 150ms, filter 150ms;
+}
+
+.setup-view-retro button:focus-visible,
+.setup-view-retro input:focus-visible {
+  outline: 3px solid #fff06a;
+  outline-offset: 3px;
+}
+
+.setup-view-retro button[class~="bg-indigo-600"],
+.setup-view-retro button[class~="bg-emerald-600"] {
+  border-color: #e72a38 !important;
+  background: linear-gradient(#8c122b, #3b0b1d) !important;
+  color: #ffe38a !important;
+  box-shadow: 0 0 12px rgba(255, 180, 25, 0.2), inset 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.setup-view-retro button[class~="bg-indigo-600"]:hover,
+.setup-view-retro button[class~="bg-emerald-600"]:hover {
+  border-color: #fff06a !important;
+  filter: brightness(1.12);
+}
+
+.setup-view-retro button[class~="bg-indigo-600"][disabled],
+.setup-view-retro button[class~="bg-emerald-600"][disabled] {
+  border-color: #713044 !important;
+  background: #351322 !important;
+  color: #a7767c !important;
+  box-shadow: none;
+}
+
+.setup-view-retro button[class~="w-full"][class~="py-6"] {
+  border: 3px solid #e72a38 !important;
+  background: linear-gradient(180deg, #ffc52d 0%, #ff9d00 55%, #e87900 100%) !important;
+  color: #790d13 !important;
+  box-shadow: 0 0 0 2px #ffbd25, 0 0 18px rgba(255, 179, 25, 0.45), inset 0 5px 8px rgba(255, 255, 255, 0.45), inset 0 -8px 10px rgba(138, 35, 0, 0.22) !important;
+  text-shadow: 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.setup-view-retro button[class~="w-full"][class~="py-6"]:not(:disabled):hover {
+  transform: scale(1.01);
+  box-shadow: 0 0 0 3px #fff06a, 0 0 30px rgba(255, 205, 35, 0.8), inset 0 5px 10px rgba(255, 255, 255, 0.65), inset 0 -8px 10px rgba(138, 35, 0, 0.22) !important;
+}
+
+.setup-view-retro button[class~="w-full"][class~="py-6"]:disabled {
+  border-color: #713044 !important;
+  background: linear-gradient(145deg, rgba(60, 18, 38, 0.94), rgba(30, 8, 23, 0.96)) !important;
+  color: #875963 !important;
+  box-shadow: none !important;
+  text-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-view-retro button {
+    transition: none;
+  }
+}
