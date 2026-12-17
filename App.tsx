@@ -215,7 +215,6 @@ const App: React.FC = () => {
   const [playedButNotEvaluated, setPlayedButNotEvaluated] = useState<number[]>([]);
   const [playerWindow, setPlayerWindow] = useState<Window | null>(null);
   const [r4SelectedPlayerId, setR4SelectedPlayerId] = useState<number | null>(null);
-  const [includeWarmupStart, setIncludeWarmupStart] = useState(false);
 
   const roundPointsTimerRef = useRef<number | null>(null);
   const autoStopTimerRef = useRef<number | null>(null);
@@ -911,8 +910,6 @@ const App: React.FC = () => {
       roundProgress: {},
       activeRoundId: null,
     }));
-    // When starting from Setup, include the Warm-up (Round 0) before normal rounds
-    // setIncludeWarmupStart(true);
     setCurrentPage('start');
     stopSong();
   };
@@ -1023,7 +1020,6 @@ const App: React.FC = () => {
         activeRoundId: 0
       }));
 
-      setIncludeWarmupStart(false);
       setCurrentPage('round');
       return;
     }
@@ -2853,7 +2849,6 @@ const App: React.FC = () => {
             onSetRoundSetSelection={setRoundSetSelectionModal}
             onStopSong={stopSong}
             setPage={setCurrentPage}
-            includeWarmup={includeWarmupStart}
           />
         )}
 
