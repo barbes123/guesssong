@@ -13,6 +13,7 @@ import {
   Usb
 } from 'lucide-react';
 import { Player, InputMode } from '../../types';
+// import './styles/SetupView.css';
 import './styles/SetupViewRetro.css';
 
 const ENABLE_CONNECT_HUB = false;
@@ -107,14 +108,14 @@ export const SetupView: React.FC<SetupViewProps> = ({
   };
 
   return (
-    <div className="setup-view-retro min-h-screen bg-slate-950 p-4 sm:p-6 pt-20 sm:pt-24 animate-in fade-in duration-700">
+    <div className="setup-view setup-view-retro min-h-screen bg-slate-950 p-4 sm:p-6 pt-20 sm:pt-24 animate-in fade-in duration-700">
       <div className="max-w-[1400px] mx-auto space-y-5">
 
         {/* 1. TOP PANEL: Dual Hardware Status Check */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
           {/* CARD A: Smartphone Socket Hub Status */}
-          <div className={`p-5 sm:p-6 rounded-3xl border-2 transition-all duration-500 ${isBuzzerConnected ? 'bg-emerald-900/20 border-emerald-500/50' : 'bg-slate-900/50 border-slate-800'}`}>
+          <div className={`setup-view__hardware-card p-5 sm:p-6 rounded-3xl border-2 transition-all duration-500 ${isBuzzerConnected ? 'bg-emerald-900/20 border-emerald-500/50' : 'bg-slate-900/50 border-slate-800'}`}>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center border-2 transition-all shrink-0 ${isBuzzerConnected ? 'bg-emerald-500 text-white border-emerald-400' : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
@@ -166,7 +167,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
           </div>
 
           {/* CARD B: USB Pads Hardware Status */}
-          <div className={`p-5 sm:p-6 rounded-3xl border-2 transition-all duration-500 ${isPadsConnected ? 'bg-indigo-900/20 border-indigo-500/50' : 'bg-slate-900/50 border-slate-800'}`}>
+          <div className={`setup-view__hardware-card p-5 sm:p-6 rounded-3xl border-2 transition-all duration-500 ${isPadsConnected ? 'bg-indigo-900/20 border-indigo-500/50' : 'bg-slate-900/50 border-slate-800'}`}>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center border-2 transition-all shrink-0 ${isPadsConnected ? 'bg-indigo-500 text-white border-indigo-400' : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
@@ -210,7 +211,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
 
           {/* 2. LEFT: Manual Player Input */}
           {/* 2. LEFT: Manual Player Input */}
-          <div className={`p-5 sm:p-6 rounded-3xl border-2 transition-all duration-500 ${!isBuzzerConnected && !isPadsConnected ? 'bg-slate-900 border-indigo-500 shadow-[0_0_50px_rgba(99,102,241,0.15)]' : 'bg-slate-900/30 border-slate-800 opacity-60'}`}>
+          <div className={`setup-view__panel p-5 sm:p-6 rounded-3xl border-2 transition-all duration-500 ${!isBuzzerConnected && !isPadsConnected ? 'bg-slate-900 border-indigo-500 shadow-[0_0_50px_rgba(99,102,241,0.15)]' : 'bg-slate-900/30 border-slate-800 opacity-60'}`}>
             <div className="flex items-center gap-3 mb-5">
               <Keyboard className="text-indigo-400" size={26} />
               <h3 className="text-2xl font-black text-white uppercase italic">{t?.manualInput || "Manual Entry"}</h3>
@@ -230,7 +231,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       <span className="text-[10px] font-black text-slate-500 mb-1 uppercase text-left">
                         Slot 0{slotNumber}
                       </span>
-                      <div className={`border-2 rounded-2xl px-5 h-16 flex items-center transition-all duration-300 ${manualPlayer
+                      <div className={`setup-view__slot-field border-2 rounded-2xl px-5 h-16 flex items-center transition-all duration-300 ${manualPlayer
                         ? 'bg-indigo-500/20 border-indigo-500 shadow-[0_0_20px_rgba(99,102,241,0.1)] focus-within:border-indigo-400'
                         : 'bg-slate-800/50 border-slate-700 border-dashed'
                         }`}>
@@ -274,7 +275,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         // FIX
                         onChange={(e) => { if (manualPlayer) handleLocalUpdate(manualPlayer.id, manualPlayer.name, parseInt(e.target.value) || 0); }}
                         onBlur={() => { if (manualPlayer) handleSaveAndBlur(manualPlayer.id); }}
-                        className={`w-20 h-16 border-2 rounded-2xl px-2 font-black text-2xl text-center outline-none transition-all ${manualPlayer
+                        className={`setup-view__score-input w-20 h-16 border-2 rounded-2xl px-2 font-black text-2xl text-center outline-none transition-all ${manualPlayer
                           ? 'bg-slate-800 border-indigo-500 text-indigo-400 focus:border-indigo-400'
                           : 'bg-slate-900/50 border-slate-800 text-slate-700 opacity-20'
                           }`}
@@ -298,7 +299,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
           </div>
 
           {/* 3. MIDDLE: Phone Buzz Assignment */}
-          <div className={`p-5 sm:p-6 rounded-3xl border-2 transition-all duration-500 ${isBuzzerConnected ? 'bg-slate-900 border-emerald-500 shadow-[0_0_50px_rgba(16,185,129,0.15)]' : 'bg-slate-900/30 border-slate-800 grayscale'}`}>
+          <div className={`setup-view__panel p-5 sm:p-6 rounded-3xl border-2 transition-all duration-500 ${isBuzzerConnected ? 'bg-slate-900 border-emerald-500 shadow-[0_0_50px_rgba(16,185,129,0.15)]' : 'bg-slate-900/30 border-slate-800 grayscale'}`}>
             <div className="flex items-center gap-3 mb-5">
               <Smartphone className="text-emerald-400" size={26} />
               <h3 className="text-2xl font-black text-white uppercase italic">{t?.buzzInput || "Phone Buzzers"}</h3>
@@ -320,7 +321,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       <span className="text-[10px] font-black text-slate-500 mb-1 uppercase text-left">
                         Slot 0{slotNumber}
                       </span>
-                      <div className={`border-2 rounded-2xl px-5 h-16 flex items-center transition-all duration-300 ${assignedPlayer
+                      <div className={`setup-view__slot-field border-2 rounded-2xl px-5 h-16 flex items-center transition-all duration-300 ${assignedPlayer
                         ? 'bg-emerald-500/20 border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.1)]'
                         : 'bg-slate-800/50 border-slate-700 border-dashed'
                         }`}>
@@ -373,7 +374,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         onChange={(e) => handleLocalUpdate(slotNumber, assignedPlayer?.name || '', parseInt(e.target.value) || 0)}
                         onBlur={() => handleSaveAndBlur(slotNumber)}
                         aria-label="Player Score"
-                        className={`w-20 h-16 border-2 rounded-2xl px-2 font-black text-2xl text-center outline-none transition-all ${assignedPlayer
+                        className={`setup-view__score-input w-20 h-16 border-2 rounded-2xl px-2 font-black text-2xl text-center outline-none transition-all ${assignedPlayer
                           ? 'bg-slate-800 border-emerald-500 text-emerald-400 focus:border-emerald-400'
                           : 'bg-slate-900/50 border-slate-800 text-slate-700 opacity-20'
                           }`}
@@ -405,7 +406,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
 
 
           {/* 4. RIGHT: USB Pads Assignment Panel */}
-          <div className={`p-5 sm:p-6 rounded-3xl border-2 transition-all duration-500 ${isPadsConnected ? 'bg-slate-900 border-indigo-500 shadow-[0_0_50px_rgba(99,102,241,0.15)]' : 'bg-slate-900/30 border-slate-800 grayscale'}`}>
+          <div className={`setup-view__panel p-5 sm:p-6 rounded-3xl border-2 transition-all duration-500 ${isPadsConnected ? 'bg-slate-900 border-indigo-500 shadow-[0_0_50px_rgba(99,102,241,0.15)]' : 'bg-slate-900/30 border-slate-800 grayscale'}`}>
             <div className="flex items-center gap-3 mb-5">
               <Usb className="text-indigo-400" size={26} />
               <h3 className="text-2xl font-black text-white uppercase italic">{t?.padsInput || "USB Pads"}</h3>
@@ -432,7 +433,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         Slot 0{slotNumber} (Pad {slotNumber})
                       </span>
 
-                      <div className={`border-2 rounded-2xl px-5 h-16 flex items-center transition-all duration-300 ${assignedPlayer
+                      <div className={`setup-view__slot-field border-2 rounded-2xl px-5 h-16 flex items-center transition-all duration-300 ${assignedPlayer
                         ? 'bg-indigo-500/20 border-indigo-500 shadow-[0_0_20px_rgba(99,102,241,0.1)]'
                         : 'bg-slate-800/50 border-slate-700 border-dashed'
                         }`}>
@@ -491,7 +492,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         onChange={(e) => handleLocalUpdate(slotNumber, assignedPlayer?.name || '', parseInt(e.target.value) || 0)}
                         onBlur={() => handleSaveAndBlur(slotNumber)}
                         aria-label="Player Score"
-                        className={`w-20 h-16 border-2 rounded-2xl px-2 font-black text-2xl text-center outline-none transition-all ${assignedPlayer
+                        className={`setup-view__score-input w-20 h-16 border-2 rounded-2xl px-2 font-black text-2xl text-center outline-none transition-all ${assignedPlayer
                           ? 'bg-slate-800 border-indigo-500 text-indigo-400 focus:border-indigo-400'
                           : 'bg-slate-900/50 border-slate-800 text-slate-700 opacity-20'
                           }`}
@@ -528,7 +529,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
           type="button"
           onClick={onStartGame}
           disabled={!players.some(p => p.name && p.name.trim() !== "")}
-          className={`w-full py-6 sm:py-7 rounded-3xl font-black text-2xl sm:text-3xl uppercase tracking-tighter transition-all flex items-center justify-center gap-4 shadow-2xl ${!players.some(p => p.name && p.name.trim() !== "")
+          className={`setup-view__primary-action w-full py-6 sm:py-7 rounded-3xl font-black text-2xl sm:text-3xl uppercase tracking-tighter transition-all flex items-center justify-center gap-4 shadow-2xl ${!players.some(p => p.name && p.name.trim() !== "")
             ? 'bg-slate-900 text-slate-700 cursor-not-allowed border-2 border-slate-800'
             : 'bg-indigo-600 text-white hover:bg-indigo-700 hover:scale-[1.01] active:scale-[0.99] shadow-indigo-900/20'
             }`}
