@@ -1,6 +1,8 @@
 import React from 'react';
 import { PlayCircle, Music as MusicIcon, ChevronRight, Trophy, Sparkles } from 'lucide-react';
 import { getAvailableSets } from '../../data/index_data'; 
+import './StartViewRetro.css';
+// import './StartView.css';
 
 interface StartViewProps {
   t: any;
@@ -14,7 +16,6 @@ interface StartViewProps {
   onSetRoundSetSelection: (roundId: number) => void;
   onStopSong: () => void;
   setPage: (page: any) => void;
-  includeWarmup?: boolean;
 }
 
 const StartView: React.FC<StartViewProps> = ({
@@ -28,8 +29,7 @@ const StartView: React.FC<StartViewProps> = ({
   onShowVictory,
   onSetRoundSetSelection,
   onStopSong,
-  setPage,
-  includeWarmup
+  setPage
 }) => {
 
   // Helper function to render a Round Button to keep code clean but full
@@ -44,7 +44,7 @@ const StartView: React.FC<StartViewProps> = ({
     const isWarmup = num === 0;
 
     return (
-      <div className="flex flex-col gap-2">
+      <div className="start-view__round-item">
         <button 
           onClick={() => {
             if (num === 4 && playersCount > 1) {
@@ -54,21 +54,19 @@ const StartView: React.FC<StartViewProps> = ({
             }
             onNavigate('round', num);
           }} 
-          className={`group w-full bg-slate-900 border-2 p-6 sm:p-8 rounded-3xl transition-all hover:-translate-y-1 shadow-2xl ${
-            isWarmup ? 'border-emerald-500/30 hover:border-emerald-500' : 'border-slate-800 hover:border-indigo-500'
-          }`}
+          className={`start-view__round-button${isWarmup ? ' start-view__round-button--warmup' : ''}`}
         >
           {isWarmup ? (
-            <Sparkles size={44} className="text-emerald-500 mx-auto mb-4" />
+            <Sparkles size={44} className="start-view__round-icon start-view__round-icon--warmup" />
           ) : (
-            <MusicIcon size={44} className="text-slate-600 mx-auto mb-4" />
+            <MusicIcon size={44} className="start-view__round-icon" />
           )}
 
-          <div className="text-3xl sm:text-4xl font-black text-white mb-2">
+          <div className="start-view__round-title">
             {isWarmup ? "ROUND 0" : `${t.round} ${num}`}
           </div>
 
-          <div className={`text-sm font-black uppercase mt-2 ${isWarmup ? 'text-emerald-500' : 'text-slate-500'}`}>
+          <div className={`start-view__round-label${isWarmup ? ' start-view__round-label--warmup' : ''}`}>
             {num === 0 ? 'WARM UP' : 
              num === 4 ? 'SPRINT' : 
              num === 3 ? 'DUEL' : 
@@ -78,19 +76,19 @@ const StartView: React.FC<StartViewProps> = ({
         
         {/* Dataset Selector Logic */}
         {isWarmup ? (
-           <div className="w-full px-4 py-3 bg-slate-800/50 border-2 border-slate-700 text-slate-400 rounded-xl font-bold text-sm uppercase text-center">
+           <div className="start-view__dataset-label start-view__dataset-label--practice">
               Practice Mode
            </div>
         ) : hasMultipleSets ? (
           <button
             onClick={() => onSetRoundSetSelection(num)}
-            className="w-full px-4 py-3 bg-indigo-600/30 border-2 border-indigo-500 text-indigo-200 rounded-xl hover:bg-indigo-600/50 hover:border-indigo-400 transition-all font-bold text-sm uppercase tracking-wide flex items-center justify-center gap-2 shadow-lg"
+            className="start-view__dataset-label start-view__dataset-label--selectable"
           >
             <span>{selectedSet?.name[language as 'en'|'ru'] || 'Default'}</span>
-            <ChevronRight size={16} />
+            <ChevronRight size={16} className="start-view__dataset-chevron" />
           </button>
         ) : (
-          <div className="w-full px-4 py-3 bg-slate-800/50 border-2 border-slate-700 text-slate-400 rounded-xl font-bold text-sm uppercase tracking-wide text-center">
+          <div className="start-view__dataset-label start-view__dataset-label--static">
             {selectedSet?.name[language as 'en'|'ru'] || 'Default'}
           </div>
         )}
@@ -99,9 +97,9 @@ const StartView: React.FC<StartViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 p-4 sm:p-6 pt-20 sm:pt-24">
-      <div className="max-w-[1400px] mx-auto text-center">
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white mb-4 tracking-tighter uppercase">{t.title}</h1>
+    <div className="start-view">
+      <div className="start-view__content">
+        <h1 className="start-view__title">{t.title}</h1>
         
         {/* BIG BUTTON: Starts from Round 1 */}
         <button 
@@ -109,13 +107,13 @@ const StartView: React.FC<StartViewProps> = ({
             onInitializeRound(1);
             onNavigate('round', 1);
           }}
-          className="mb-8 py-5 sm:py-6 px-6 sm:px-10 bg-indigo-600 text-white rounded-3xl font-black text-xl sm:text-2xl shadow-xl flex flex-wrap items-center justify-center gap-3 sm:gap-4 mx-auto hover:scale-105 transition-all"
+          className="start-view__start-order"
         >
-          <PlayCircle size={36} /> {t.startOrder}
+          <PlayCircle size={36} className="start-view__start-order-icon" /> {t.startOrder}
         </button>
 
         {/* CUSTOM GRID LAYOUT */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="start-view__grid">
           
           {/* LINE 1: Round 0, Round 1, Round 2 */}
           {renderRoundButton(0)}
@@ -123,16 +121,16 @@ const StartView: React.FC<StartViewProps> = ({
           {renderRoundButton(2)}
 
           {/* LINE 2: ScoreBoard, Round 3, Round 4 */}
-          <div className="flex flex-col gap-2">
+          <div className="start-view__round-item">
             <button 
               onClick={onShowScoreboard} 
-              className="bg-slate-900 border-2 border-slate-800 p-6 sm:p-8 rounded-3xl hover:border-yellow-500 transition-all shadow-2xl h-full"
+              className="start-view__scoreboard-button"
             >
-              <Trophy size={44} className="text-yellow-600 mx-auto mb-4" />
-              <div className="text-3xl sm:text-4xl font-black text-white">{t.scorePanel}</div>
+              <Trophy size={44} className="start-view__scoreboard-icon" />
+              <div className="start-view__scoreboard-title">{t.scorePanel}</div>
             </button>
             {/* Spacer to align with buttons above */}
-            <div className="w-full px-4 py-3 opacity-0">spacer</div>
+            <div className="start-view__scoreboard-spacer">spacer</div>
           </div>
           
           {renderRoundButton(3)}
@@ -140,7 +138,7 @@ const StartView: React.FC<StartViewProps> = ({
 
         </div>
 
-        <button onClick={onShowVictory} className="mt-12 px-10 py-4 border-2 border-rose-600/20 rounded-2xl text-rose-500 font-black text-lg hover:bg-rose-600 hover:text-white transition-all uppercase tracking-[0.2em]">{t.endGame}</button>
+        <button onClick={onShowVictory} className="start-view__end-game">{t.endGame}</button>
       </div>
     </div>
   );

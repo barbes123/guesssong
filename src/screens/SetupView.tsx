@@ -515,7 +515,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
               <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest leading-relaxed">
                 {isPadsConnected
                   ? "USB Gamepad hardware detected and active."
-                  : "Plug in USB hardware controllers to activate USB Pads."}
+                  : "Plug in USB pads."}
               </p>
             </div>
           </div>
